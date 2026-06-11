@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Furniture Fit Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f7;color:#1a1a1a;padding:20px;min-height:100vh}
+.ffc{max-width:1000px;margin:auto}
+.ffc-head{text-align:center;margin-bottom:24px}
+.ffc-head h2{font-size:26px;font-weight:700;margin-bottom:6px;color:#111}
+.ffc-head p{font-size:14px;color:#666}
+.ffc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.card h3{font-size:15px;font-weight:600;margin-bottom:12px;color:#111;display:flex;align-items:center;gap:8px}
+.card h3 .ico{font-size:18px}
+.field{margin-bottom:10px}
+.field label{font-size:12px;color:#555;display:block;margin-bottom:4px;font-weight:500}
+.field input,.field select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #ddd;font-size:14px;background:#fff;color:#1a1a1a;outline:none;transition:border 0.2s,box-shadow 0.2s}
+.field input:focus,.field select:focus{border-color:#534AB7;box-shadow:0 0 0 3px rgba(83,74,183,0.12)}
+.row{display:flex;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#555;margin-top:8px;cursor:pointer}
+.chk input{width:auto;cursor:pointer;accent-color:#534AB7}
+.actions{display:flex;gap:10px;justify-content:center;margin:20px 0;flex-wrap:wrap}
+.btn-calc{background:#534AB7;color:#fff;border:none;padding:12px 24px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;transition:background 0.2s;display:flex;align-items:center;gap:7px}
+.btn-calc:hover{background:#3C3489}
+.btn-reset{background:#f0f0f5;border:1px solid #d0d0dd;color:#333;padding:12px 24px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:background 0.2s;display:flex;align-items:center;gap:7px}
+.btn-reset:hover{background:#e2e2ec}
+.btn-copy{background:#0F6E56;color:#fff;border:none;padding:12px 24px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:background 0.2s;display:flex;align-items:center;gap:7px}
+.btn-copy:hover{background:#085041}
+.result-box{background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin-top:4px}
+.status{padding:11px 14px;border-radius:9px;text-align:center;font-weight:700;font-size:15px;margin-bottom:14px;background:#f0f0f5;color:#555}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.metric{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:11px;text-align:center}
+.metric span{font-size:11px;color:#888;display:block}
+.metric strong{display:block;margin-top:5px;font-size:14px;font-weight:600}
+.info-block{background:#fff;border:1px solid #eee;border-radius:9px;padding:12px;margin-top:10px}
+.info-block h4{font-size:13px;font-weight:600;margin-bottom:5px;color:#555}
+.info-block p{font-size:13px;color:#333;line-height:1.65}
+.preview{background:#fff;border:1px solid #eee;border-radius:12px;padding:16px;margin-top:16px}
+.preview h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.canvas-wrap{border:1px solid #ddd;border-radius:9px;overflow:hidden;background:#F8F8FC}
+canvas{display:block;width:100%;height:320px}
+.legend{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.leg-item{font-size:12px;display:flex;align-items:center;gap:6px;color:#666}
+.leg-dot{width:12px;height:12px;display:inline-block;border-radius:3px}
+@media(max-width:600px){.ffc-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.actions button{width:100%;justify-content:center}}
+@media(max-width:400px){.metrics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="ffc">
+
+  <div class="ffc-head">
+    <h2>🛋️ Furniture Fit Calculator</h2>
+    <p>Check if your furniture fits, calculate clearance, occupancy, doorway compatibility, and more.</p>
+  </div>
+
+  <div class="ffc-grid">
+    <div class="card">
+      <h3><span class="ico">📐</span> Room Dimensions</h3>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label>Room Length</label>
+          <input type="number" id="roomLength" placeholder="e.g. 12" min="0">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Room Width</label>
+          <input type="number" id="roomWidth" placeholder="e.g. 10" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Unit</label>
+        <select id="roomUnit">
+          <option value="mm">Millimeters (mm)</option>
+          <option value="cm">Centimeters (cm)</option>
+          <option value="m">Meters (m)</option>
+          <option value="in">Inches (in)</option>
+          <option value="ft" selected>Feet (ft)</option>
+          <option value="yd">Yards (yd)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="ico">🪑</span> Furniture Dimensions</h3>
+      <div class="field">
+        <label>Furniture Name (optional)</label>
+        <input type="text" id="furnitureName" placeholder="Sofa, Bed, Desk…">
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label>Length</label>
+          <input type="number" id="furnLength" placeholder="e.g. 7" min="0">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Width</label>
+          <input type="number" id="furnWidth" placeholder="e.g. 3" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Unit</label>
+        <select id="furnUnit">
+          <option value="mm">Millimeters (mm)</option>
+          <option value="cm">Centimeters (cm)</option>
+          <option value="m">Meters (m)</option>
+          <option value="in">Inches (in)</option>
+          <option value="ft" selected>Feet (ft)</option>
+          <option value="yd">Yards (yd)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="ico">↔️</span> Clearance &amp; Rotation</h3>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label>Clearance Around Furniture</label>
+          <input type="number" id="clearanceVal" value="2" min="0">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Unit</label>
+          <select id="clearanceUnit">
+            <option value="mm">mm</option>
+            <option value="cm">cm</option>
+            <option value="m">m</option>
+            <option value="in">in</option>
+            <option value="ft" selected>ft</option>
+            <option value="yd">yd</option>
+          </select>
+        </div>
+      </div>
+      <label class="chk">
+        <input type="checkbox" id="allowRot" checked>
+        Allow 90° rotation
+      </label>
+    </div>
+
+    <div class="card">
+      <h3><span class="ico">🚪</span> Doorway Check (Optional)</h3>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label>Door Width</label>
+          <input type="number" id="doorWidth" placeholder="Optional" min="0">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Unit</label>
+          <select id="doorUnit">
+            <option value="mm">mm</option>
+            <option value="cm">cm</option>
+            <option value="m">m</option>
+            <option value="in">in</option>
+            <option value="ft" selected>ft</option>
+            <option value="yd">yd</option>
+          </select>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:8px;">Leave blank to skip door check.</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-calc" id="calcBtn">&#9654; Calculate Fit</button>
+    <button class="btn-reset" id="resetBtn">↺ Reset</button>
+    <button class="btn-copy" id="copyBtn">⧉ Copy Results</button>
+  </div>
+
+  <div class="result-box">
+    <div class="status" id="fitStatus">Waiting for Calculation</div>
+
+    <div class="metrics">
+      <div class="metric"><span>Room Area</span><strong id="r-roomArea">—</strong></div>
+      <div class="metric"><span>Furniture Area</span><strong id="r-furnArea">—</strong></div>
+      <div class="metric"><span>Occupied Space</span><strong id="r-occ">—</strong></div>
+      <div class="metric"><span>Free Area</span><strong id="r-free">—</strong></div>
+      <div class="metric"><span>Comfort Rating</span><strong id="r-comfort">—</strong></div>
+      <div class="metric"><span>Orientation</span><strong id="r-rot">—</strong></div>
+    </div>
+
+    <div class="info-block">
+      <h4>📊 Analysis</h4>
+      <p id="r-analysis">Enter dimensions above and click Calculate.</p>
+    </div>
+
+    <div class="info-block">
+      <h4>📏 Recommended Minimum Room Size</h4>
+      <p id="r-recRoom">—</p>
+    </div>
+
+    <div class="info-block" id="doorBlock" style="display:none">
+      <h4>🚪 Doorway Assessment</h4>
+      <p id="r-door">—</p>
+    </div>
+  </div>
+
+  <div class="preview">
+    <h3>Room Visualisation</h3>
+    <div class="canvas-wrap"><canvas id="roomCanvas"></canvas></div>
+    <div class="legend">
+      <div class="leg-item"><span class="leg-dot" style="background:#EEEDFE;border:1px solid #7F77DD"></span>Room</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#534AB7"></span>Furniture</div>
+      <div class="leg-item"><span class="leg-dot" style="background:rgba(83,74,183,0.2);border:1px dashed #7F77DD"></span>Clearance Zone</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toM(v,u){
+  v=parseFloat(v)||0;
+  const m={mm:0.001,cm:0.01,m:1,in:0.0254,ft:0.3048,yd:0.9144};
+  return v*(m[u]||1);
+}
+function fmt(v,d){d=d==null?2:d;return isNaN(v)?'0.00':v.toFixed(d)}
+
+function calc(){
+  var rL=toM(document.getElementById('roomLength').value,document.getElementById('roomUnit').value);
+  var rW=toM(document.getElementById('roomWidth').value,document.getElementById('roomUnit').value);
+  var fL=toM(document.getElementById('furnLength').value,document.getElementById('furnUnit').value);
+  var fW=toM(document.getElementById('furnWidth').value,document.getElementById('furnUnit').value);
+  var cl=toM(document.getElementById('clearanceVal').value,document.getElementById('clearanceUnit').value);
+  var dW=toM(document.getElementById('doorWidth').value,document.getElementById('doorUnit').value);
+  var rot=document.getElementById('allowRot').checked;
+
+  if(!rL||!rW||!fL||!fW){alert('Please enter room and furniture dimensions.');return;}
+
+  var rArea=rL*rW;
+  var fArea=fL*fW;
+  var fit1=(fL+cl*2<=rL)&&(fW+cl*2<=rW);
+  var fit2=(fW+cl*2<=rL)&&(fL+cl*2<=rW);
+  var fits=fit1||(rot&&fit2);
+  var rotMsg='No rotation needed';
+  if(!fit1&&fit2)rotMsg='90° rotation used';
+  else if(fit1&&fit2)rotMsg='Either orientation works';
+  else if(!fit1&&!fit2)rotMsg='Does not fit';
+
+  var occ=(fArea/rArea)*100;
+  var free=rArea-fArea;
+  var comfort='',comfortColor='';
+  if(occ<25){comfort='Spacious 🟢';comfortColor='#0F6E56';}
+  else if(occ<50){comfort='Comfortable 🟡';comfortColor='#3B6D11';}
+  else if(occ<75){comfort='Tight 🟠';comfortColor='#854F0B';}
+  else{comfort='Very Cramped 🔴';comfortColor='#993C1D';}
+
+  var st=document.getElementById('fitStatus');
+  var name=document.getElementById('furnitureName').value.trim()||'Furniture';
+  if(fits){
+    st.textContent=name+' FITS in the room ✅';
+    st.style.background='#dcfce7';st.style.color='#166534';
+  }else{
+    st.textContent=name+' does NOT fit in the room ❌';
+    st.style.background='#fee2e2';st.style.color='#991b1b';
+  }
+
+  document.getElementById('r-roomArea').textContent=fmt(rArea)+' m²';
+  document.getElementById('r-furnArea').textContent=fmt(fArea)+' m²';
+  document.getElementById('r-occ').textContent=fmt(occ,1)+'%';
+  document.getElementById('r-free').textContent=fmt(free)+' m²';
+  var rc=document.getElementById('r-comfort');
+  rc.textContent=comfort;rc.style.color=comfortColor;
+  document.getElementById('r-rot').textContent=rotMsg;
+
+  var recL=(fL+cl*2).toFixed(2),recW=(fW+cl*2).toFixed(2);
+  document.getElementById('r-analysis').textContent=
+    'Room area is '+fmt(rArea)+' m². '+name+' occupies '+fmt(occ,1)+'% of the floor. '+
+    (fits?'With '+fmt(cl)+'m clearance, placement is comfortable.'
+        :'Even with '+fmt(cl)+'m clearance, furniture exceeds available space.');
+  document.getElementById('r-recRoom').textContent=
+    'Minimum recommended: '+recL+'m × '+recW+'m ('+fmt(parseFloat(recL)*parseFloat(recW))+' m²) to comfortably fit '+name.toLowerCase()+' with required clearance.';
+
+  if(dW>0){
+    document.getElementById('doorBlock').style.display='block';
+    var minSide=Math.min(fL,fW);
+    document.getElementById('r-door').textContent=minSide<=dW
+      ?name+' can pass through the door on its narrow side ('+fmt(minSide)+'m ≤ '+fmt(dW)+'m door width). ✅'
+      :name+' may NOT fit through the door. Narrowest side is '+fmt(minSide)+'m, door is '+fmt(dW)+'m. Consider tilting or disassembling. ⚠️';
+  }else{
+    document.getElementById('doorBlock').style.display='none';
+  }
+
+  drawCanvas(rL,rW,fL,fW,cl,fit1,fit2,rot,name);
+}
+
+function drawCanvas(rL,rW,fL,fW,cl,fit1,fit2,rot,name){
+  var canvas=document.getElementById('roomCanvas');
+  var ctx=canvas.getContext('2d');
+  var dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr;
+  canvas.height=canvas.offsetHeight*dpr;
+  ctx.scale(dpr,dpr);
+  var W=canvas.offsetWidth,H=canvas.offsetHeight;
+  ctx.clearRect(0,0,W,H);
+
+  var PAD=36;
+  var scale=Math.min((W-PAD*2)/rL,(H-PAD*2)/rW);
+  var rDrawW=rL*scale,rDrawH=rW*scale;
+  var ox=(W-rDrawW)/2,oy=(H-rDrawH)/2;
+
+  ctx.fillStyle='#EEEDFE';
+  ctx.strokeStyle='#7F77DD';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(ox,oy,rDrawW,rDrawH,4);
+  else ctx.rect(ox,oy,rDrawW,rDrawH);
+  ctx.fill();ctx.stroke();
+
+  ctx.fillStyle='#534AB7';ctx.font='bold 12px Arial';ctx.textAlign='center';
+  ctx.fillText(rL.toFixed(1)+'m',ox+rDrawW/2,oy-8);
+  ctx.save();ctx.translate(ox-10,oy+rDrawH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText(rW.toFixed(1)+'m',0,0);ctx.restore();
+
+  var drawFL=fL,drawFW=fW;
+  if(!fit1&&fit2&&rot){drawFL=fW;drawFW=fL;}
+
+  var clDraw=cl*scale;
+  var fX=ox+clDraw+6,fY=oy+clDraw+6;
+  var fDrawW=drawFL*scale,fDrawH=drawFW*scale;
+
+  ctx.strokeStyle='rgba(83,74,183,0.5)';
+  ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  ctx.strokeRect(fX-clDraw,fY-clDraw,fDrawW+clDraw*2,fDrawH+clDraw*2);
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='#534AB7';
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(fX,fY,fDrawW,fDrawH,3);
+  else ctx.rect(fX,fY,fDrawW,fDrawH);
+  ctx.fill();
+
+  ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';
+  ctx.fillText(name||'Furniture',fX+fDrawW/2,fY+fDrawH/2+4);
+  ctx.textAlign='left';
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type="number"],input[type="text"]').forEach(function(i){i.value='';});
+  document.getElementById('clearanceVal').value='2';
+  document.getElementById('allowRot').checked=true;
+  var st=document.getElementById('fitStatus');
+  st.textContent='Waiting for Calculation';
+  st.style.background='';st.style.color='';
+  ['r-roomArea','r-furnArea','r-occ','r-free','r-comfort','r-rot'].forEach(function(id){
+    var el=document.getElementById(id);el.textContent='—';el.style.color='';
+  });
+  document.getElementById('r-analysis').textContent='Enter dimensions above and click Calculate.';
+  document.getElementById('r-recRoom').textContent='—';
+  document.getElementById('doorBlock').style.display='none';
+  var canvas=document.getElementById('roomCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+}
+
+function copyResults(){
+  var lines=[
+    document.getElementById('fitStatus').textContent,
+    'Room Area: '+document.getElementById('r-roomArea').textContent,
+    'Furniture Area: '+document.getElementById('r-furnArea').textContent,
+    'Occupied: '+document.getElementById('r-occ').textContent,
+    'Free Area: '+document.getElementById('r-free').textContent,
+    'Comfort: '+document.getElementById('r-comfort').textContent,
+    'Orientation: '+document.getElementById('r-rot').textContent,
+    '',
+    document.getElementById('r-analysis').textContent,
+    document.getElementById('r-recRoom').textContent,
+  ];
+  if(document.getElementById('doorBlock').style.display!=='none')
+    lines.push('Door: '+document.getElementById('r-door').textContent);
+  navigator.clipboard.writeText(lines.join('\n')).then(function(){
+    var btn=document.getElementById('copyBtn');
+    btn.textContent='✓ Copied!';
+    setTimeout(function(){btn.textContent='⧉ Copy Results';},2000);
+  });
+}
+
+document.getElementById('calcBtn').addEventListener('click',calc);
+document.getElementById('resetBtn').addEventListener('click',resetAll);
+document.getElementById('copyBtn').addEventListener('click',copyResults);
+window.addEventListener('resize',function(){
+  if(parseFloat(document.getElementById('roomLength').value))calc();
+});
+</script>
+</body>
+</html>
